@@ -1,0 +1,25 @@
+---
+- name: Deploy WAR to WebLogic
+  hosts: weblogic_servers
+  become: yes
+  vars:
+    weblogic_domain: /opt/wluser/domains/test_domain
+    admin_url: http://192.168.154.132:7001
+    admin_user: weblogic
+    admin_pass: admin123$
+    app_name: supermarket
+    war_file: supermarket.war
+  tasks:
+    - name: Source WebLogic env
+      shell: |
+        cd {{ weblogic_domain }}/bin
+        source setWLSEnv.sh
+        java weblogic.Deployer \
+          -adminurl {{ admin_url }} \
+          -user {{ admin_user }} \
+          -password {{ admin_pass }} \
+          -deploy /tmp/{{ war_file }} \
+          -name {{ app_name }} \
+          -targets AdminServer
+      args:
+        chdir: "{{ weblogic_domain }}/bin"
